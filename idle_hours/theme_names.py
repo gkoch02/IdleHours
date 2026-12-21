@@ -93,6 +93,7 @@ THEME_ORDER: tuple[str, ...] = (
     "hal",
     "lumon",
     "dsky",
+    "nerv",
     "oblivion",
     "yorha",
     "hitchhiker",
@@ -127,7 +128,7 @@ CYCLE_EXCLUDED_THEMES: frozenset[str] = frozenset()
 TIME_SURFACE_THEMES: frozenset[str] = frozenset({
     "abyssal", "atropos", "bakelite", "beksinski", "betweenus", "betweenus_dark", "biomech", "bladerunner",
     "cardcatalog", "codex", "culture", "diags", "dsky", "expanse", "expedition", "gantry", "hades", "hal",
-    "hippochomp", "hitchhiker", "izakaya", "lasvegas", "lieder", "lumon", "metro", "oblivion", "observation",
+    "hippochomp", "hitchhiker", "izakaya", "lasvegas", "lieder", "lumon", "metro", "nerv", "oblivion", "observation",
     "orbital", "plaque", "platform", "pourjudgment", "pulp", "reactornight", "saros", "semiotic", "seneschal",
     "seneschal_light", "synoptic", "tarot", "traumateam", "trisolaris", "vhs", "vitrail", "witcher", "yorha",
 })
