@@ -876,6 +876,19 @@ THEMES = {
     # Seneschal's main screen, a custom frame: its dark HUD (white on navy, the
     # lit colour the hour's) and its daylight panel (black on white). These
     # palettes serve only the palette-only paths.
+    # A command centre's display, a custom frame: white on black glass, lines
+    # and the phrase in yellow, fills in a red and yellow stipple. This palette
+    # serves only the palette-only paths.
+    "nerv": {
+        "page_bg": SPECTRA6["black"],
+        "text": SPECTRA6["white"],
+        "subtle": SPECTRA6["white"],
+        "faint": SPECTRA6["red"],
+        "accent": SPECTRA6["yellow"],
+        "ornament_dark": SPECTRA6["red"],
+        "ornament_light": SPECTRA6["yellow"],
+        "source": SPECTRA6["white"],
+    },
     "seneschal": {
         "page_bg": SPECTRA6["black"],
         "text": SPECTRA6["white"],
@@ -2291,6 +2304,14 @@ THEME_FONTS: dict[str, dict[str, list]] = {
         "quote_regular": [SHARETECHMONO_REGULAR, *QUOTE_FONT_REGULAR_CANDIDATES],
         "quote_bold": [SHARETECHMONO_REGULAR, *QUOTE_FONT_BOLD_CANDIDATES],
         "ornament": [(JOST_VARIABLE, "Bold"), *ORNAMENT_FONT_CANDIDATES],
+    },
+    "nerv": {
+        # Playfair Display Bold throughout, as a title card is set: the phrase
+        # differs by its colour. Barlow Condensed, the display's caps, and Yuji
+        # Boku, the captions' kanji, are loaded by the frame.
+        "quote_regular": [*QUOTE_FONT_BOLD_CANDIDATES],
+        "quote_bold": [*QUOTE_FONT_BOLD_CANDIDATES],
+        "ornament": [BARLOWCOND_BOLD, *ORNAMENT_FONT_CANDIDATES],
     },
     "seneschal": {
         # Saira, the app's face, pinned to weights (its default instance is Thin):

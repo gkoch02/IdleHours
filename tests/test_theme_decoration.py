@@ -107,6 +107,7 @@ CUSTOM_FRAME_THEMES = (
     "reactornight",
     "seneschal",
     "seneschal_light",
+    "nerv",
     "oblivion",
     "yorha",
     "hitchhiker",

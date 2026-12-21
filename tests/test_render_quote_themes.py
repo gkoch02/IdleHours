@@ -10025,3 +10025,78 @@ class TestPinballFrame:
         assert sleep.size == (800, 480)
         assert pixel_bytes(sleep) == pixel_bytes(rq.render_sleep_frame("04:10", 800, 480, theme=self.THEME))
         assert pixel_bytes(sleep) != pixel_bytes(self._render())
+
+
+class TestNervFrame:
+    """``nerv`` — a command centre's display, after *Neon Genesis Evangelion*:
+    the hour a lit cell in a honeycomb of twelve, the minute a row of leaning
+    bars, the quote in its pane. Solid inks only, and nothing reads the wall
+    clock."""
+
+    THEME = "nerv"
+    ROW = dict(TestHalFrame.ROW, source_id="29471", line_number=132)
+
+    @classmethod
+    def _render(cls, time_str="14:30", row=None):
+        return rq.render(time_str, make_row(**(row or cls.ROW)), 800, 480, mode="production", theme=cls.THEME)
+
+    @staticmethod
+    def _cell(image, hour):
+        x, y = rq._nerv_cell_centre(rq._nerv_hour_cell(hour))
+        return ink_counts(image.crop((round(x) - 10, round(y) - 12, round(x) + 10, round(y) + 12)))
+
+    @staticmethod
+    def _bars(image):
+        x0, y0, x1, y1 = rq._NERV_BARS
+        return ink_counts(image.crop((x0, y0 + 2, x1 + 6, y1 - 2))).get(rq.SPECTRA6["yellow"], 0)
+
+    def test_registered_everywhere(self):
+        from idle_hours import display_inky
+        assert self.THEME in rq.THEMES and self.THEME in rq.THEME_ORDER
+        assert self.THEME not in rq.CYCLE_EXCLUDED_THEMES
+        assert rq.FRAME_SPECS[self.THEME].render is rq.render_nerv_frame
+        assert display_inky.THEME_SATURATION[self.THEME] == 0.7
+
+    def test_on_palette_and_deterministic(self):
+        image = self._render()
+        assert distinct_inks(image) <= set(rq.SPECTRA6.values())
+        assert pixel_bytes(image) == pixel_bytes(self._render())
+
+    def test_every_hour_has_its_cell(self):
+        assert [rq._nerv_hour_cell(hour) for hour in (1, 7, 12)] == [0, 6, 11]
+        assert rq._nerv_hour_cell(0) == 11
+
+    def test_the_hours_cell_is_lit(self):
+        yellow = rq.SPECTRA6["yellow"]
+        two = self._render("14:30")
+        lit, unlit = self._cell(two, 2), self._cell(two, 3)
+        assert lit.get(yellow, 0) > 300 > unlit.get(yellow, 0)
+        # Only the twelve-hour hour shows, and midnight is twelve.
+        assert pixel_bytes(self._render("02:30")) == pixel_bytes(two)
+        assert self._cell(self._render("00:10"), 12).get(yellow, 0) > 300
+
+    def test_the_bars_count_five_minutes(self):
+        assert [rq._nerv_bars_lit(minute) for minute in (0, 4, 5, 35, 55, 59)] == [0, 0, 1, 7, 11, 11]
+        counts = [self._bars(self._render(f"09:{minute:02d}")) for minute in (0, 20, 40, 55)]
+        assert counts == sorted(counts) and len(set(counts)) == 4
+        # A bar holds for its five minutes.
+        assert pixel_bytes(self._render("09:20")) == pixel_bytes(self._render("09:24"))
+
+    def test_ground_is_black_glass_with_a_red_honeycomb(self):
+        corner = ink_counts(self._render().crop((0, 60, 28, 400)))
+        assert set(corner) == {rq.SPECTRA6["black"], rq.SPECTRA6["red"]}
+        assert corner[rq.SPECTRA6["black"]] > 10 * corner[rq.SPECTRA6["red"]]
+
+    def test_the_phrase_is_yellow_and_the_prose_white(self):
+        x0, y0, x1, y1 = rq._NERV_QUOTE_RECT
+        words = ink_counts(self._render().crop((x0, y0, x1, y1)))
+        assert words.get(rq.SPECTRA6["white"], 0) > 500 and words.get(rq.SPECTRA6["yellow"], 0) > 100
+
+    def test_a_row_without_a_source_still_renders(self):
+        row = dict(TestHalFrame.ROW, author="", title="")
+        image = rq.render("14:30", make_row(**row), 800, 480, mode="production", theme=self.THEME)
+        assert distinct_inks(image) <= set(rq.SPECTRA6.values())
+
+    def test_downscales_for_a_thumbnail(self):
+        small = rq.render("14:30", make_row(**self.ROW), 400, 240, mode="production", theme=self.THEME)
+        assert small.size == (400, 240) and distinct_inks(small) <= set(rq.SPECTRA6.values())
